@@ -564,8 +564,8 @@ The stroke is the signal, not the message.
   `default_color_mode="dark"` in `rxconfig.py` (it only governs first-time visitors),
   `appearance="dark"` in the Radix theme (it fixes its palette), and the `<head>` script in
   `app.py` (it writes `localStorage` and the `dark` class on `<html>` before React
-  hydrates). The third is mandatory: Reflex's own reset lives inside `if (isDevMode)` in
-  `utils/react-theme.js` and **never runs in production**, so any browser that had already
+  hydrates). The third is mandatory: Reflex's own reset lives inside `if (app.isDevMode)` in
+  `.web/utils/react-theme.js` (the frontend Reflex generates) and **never runs in production**, so any browser that had already
   opened the app keeps its previous `"system"`, Radix paints itself with the `light` class
   and covers the black glass in white. `has_background=False` is the safety net: if the
   class resolved to light, the worst that happens is a Radix control with a light palette,
