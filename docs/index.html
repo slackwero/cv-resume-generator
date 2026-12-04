@@ -1,0 +1,1120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV Generator · a free CV generator, tailored to each job</title>
+<meta name="description" content="Why pay to make your résumé? CV Generator is free and open source: it runs on your computer, makes a PDF résumé tailored to each job application, and keeps your profile and every CV saved.">
+<link rel="canonical" href="https://slackwero.github.io/cv-resume-generator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CV Generator · a CV for every job, from one profile">
+<meta property="og:description" content="Free and open source. Write each achievement once, tick the ones each job needs, and keep your setup and every CV saved on your own computer.">
+<meta property="og:url" content="https://slackwero.github.io/cv-resume-generator/">
+<meta property="og:image" content="https://slackwero.github.io/cv-resume-generator/screenshots/home.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Archivo variable, self-hosted (SIL OFL 1.1, fonts/OFL.txt), with the subsets the app ships. */
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("fonts/archivo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("fonts/archivo-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  --glass: #0a0a0a;
+  --glass-etched: #121110;
+  --glass-sunken: #060606;
+  --amber: #ffb000;
+  --amber-hover: #ffc233;
+  --amber-faint: #7a5200;
+  --amber-inactive: #3a2600;
+  --rule: rgba(255, 176, 0, 0.26);
+  --rule-strong: rgba(255, 176, 0, 0.55);
+  --text: #f2e4ce;
+  --text-faint: #b59b72;
+  --text-muted: #9a845e;
+  --channel: clamp(12px, 3vw, 28px);
+  --rail-height: 1px;
+  color-scheme: dark;
+  scrollbar-color: var(--amber-faint) var(--glass-sunken);
+  scrollbar-width: thin;
+  accent-color: var(--amber);
+  caret-color: var(--amber);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+/* The canvas is painted by html, never by body: a body background would cover the
+   silkscreen pattern drawn by body::before. */
+html {
+  background: var(--glass);
+  color: var(--text);
+  font-family: "Archivo", system-ui, sans-serif;
+  font-synthesis-weight: none;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 5.5rem;
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+body {
+  margin: 0;
+  position: relative;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 176, 0, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 176, 0, 0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+::selection { background: var(--amber); color: var(--glass); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--glass-sunken); }
+::-webkit-scrollbar-thumb { background: var(--amber-inactive); border: 2px solid var(--glass-sunken); }
+::-webkit-scrollbar-thumb:hover { background: var(--amber-faint); }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 1px; }
+
+a { color: var(--amber); text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+a:not([class]):hover { color: var(--amber-hover); }
+img { max-width: 100%; }
+p, h1, h2, h3, ol, ul, figure, dl, dd { margin: 0; }
+code, kbd {
+  font-family: inherit;
+  font-stretch: 85%;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.wrap {
+  width: 100%;
+  max-width: calc(1180px + 2 * var(--channel));
+  margin-inline: auto;
+  padding-inline: var(--channel);
+}
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.skip {
+  position: absolute;
+  left: var(--channel);
+  top: -3rem;
+  z-index: 20;
+  padding: 0.75rem 1rem;
+  background: var(--amber);
+  color: var(--glass);
+}
+.skip:focus { top: 0.5rem; }
+
+/* Type registers: one family, moved along the width axis. */
+.legend {
+  font-stretch: 75%;
+  font-weight: 600;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.figure {
+  font-stretch: 62%;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--amber);
+}
+.note {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* --- Top bar --------------------------------------------------------------- */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--glass);
+  border-bottom: 1px solid var(--rule);
+}
+.bar .wrap {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  min-height: 4.5rem;
+}
+.mark {
+  display: inline-flex;
+  flex-direction: column;
+  text-decoration: none;
+  line-height: 1;
+}
+.mark b {
+  font-stretch: 62%;
+  font-weight: 800;
+  font-size: 1.375rem;
+  color: var(--amber);
+}
+.mark span { margin-top: 0.25rem; color: var(--text-muted); }
+.nav { margin-left: auto; }
+.nav ul {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  list-style: none;
+  padding: 0;
+}
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: color 120ms ease-out, border-color 120ms ease-out;
+}
+.nav a:hover { color: var(--amber); border-bottom-color: var(--rule); }
+.nav a.out { color: var(--amber); }
+.icon { flex: none; width: 15px; height: 15px; }
+@media (max-width: 56em) {
+  .nav .wide { display: none; }
+  .bar .wrap { gap: 1rem; }
+}
+
+/* --- Buttons --------------------------------------------------------------- */
+/* One solid amber plate on the page, and it is the action the page exists for. */
+.plate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.25rem;
+  padding: 0 1.5rem;
+  background: var(--amber);
+  border: 1px solid var(--amber);
+  color: var(--glass);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 120ms ease-out;
+}
+.plate:hover { background: var(--amber-hover); color: var(--glass); }
+.plate .icon { width: 16px; height: 16px; }
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  color: var(--amber);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+.secondary:hover { background: var(--amber); color: var(--glass); }
+
+/* --- Hero ------------------------------------------------------------------ */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  gap: 3rem;
+  align-items: end;
+  padding-top: 3.5rem;
+  padding-bottom: 2.5rem;
+}
+h1 {
+  font-stretch: 62%;
+  font-weight: 800;
+  font-size: clamp(2.5rem, 6vw, 4.75rem);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--amber);
+  text-wrap: balance;
+}
+h1 span { display: block; }
+.lede {
+  margin-top: 1.25rem;
+  max-width: 56ch;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--text-faint);
+}
+.hero-act { display: grid; gap: 0.75rem; }
+.hero-act .plate { width: 100%; }
+/* The app's framed data group: a label over its value, cells split by inner rules. */
+.readout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 0.9fr) minmax(0, 1.3fr);
+  border: 1px solid var(--rule);
+  background: var(--glass);
+}
+.readout div { padding: 0.6rem 0.75rem; border-left: 1px solid var(--rule); }
+.readout div:first-child { border-left: 0; }
+.readout dt { color: var(--text-muted); }
+.readout dd { margin-top: 0.35rem; font-stretch: 85%; font-weight: 700; font-size: 1rem; line-height: 1.2; color: var(--text); }
+.facts.saved { margin-top: 0; }
+.facts.saved div { grid-template-columns: 10rem minmax(0, 1fr); }
+
+/* --- The three steps ------------------------------------------------------- */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  list-style: none;
+  padding: 0;
+}
+.step {
+  display: flex;
+  flex-direction: column;
+  background: var(--glass-etched);
+  border: 1px solid var(--rule);
+  padding: 1.125rem;
+}
+.step .figure { font-size: 2.5rem; }
+.step h3 {
+  margin-top: 0.75rem;
+  font-stretch: 85%;
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.step p {
+  margin-top: 0.4rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--text-faint);
+  flex: 1 0 auto;
+}
+/* A crop of the real screen, at its own pixels. The screen keeps its colors inside the rule. */
+.crop {
+  margin-top: 1rem;
+  height: 12rem;
+  overflow: hidden;
+  border: 1px solid var(--rule-strong);
+  background: var(--glass);
+}
+.crop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: none;
+}
+.crop-sync img { object-position: -64px -585px; }
+.crop-profile img { object-position: -730px -465px; }
+.crop-wizard img { object-position: -458px -652px; }
+
+/* --- Sections -------------------------------------------------------------- */
+.sec { padding-top: 6rem; }
+.sec-head { max-width: 46rem; }
+h2 {
+  font-stretch: 62%;
+  font-weight: 800;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--amber);
+  text-wrap: balance;
+}
+.sec-head p, .prose p {
+  margin-top: 1rem;
+  max-width: 64ch;
+  color: var(--text-faint);
+}
+.prose p + p { margin-top: 0.85rem; }
+.prose strong, .sec-head strong { color: var(--text); font-weight: 600; }
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 3rem;
+  align-items: start;
+}
+.split.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.split.flip .shot { order: -1; }
+.shot { margin: 0; }
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-strong);
+}
+.shot figcaption {
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.ex { color: var(--text-muted); }
+
+/* --- The link rail (the app's own component) ------------------------------- */
+.rail {
+  display: flex;
+  align-items: center;
+  width: 3.5rem;
+  flex: none;
+  color: var(--amber);
+}
+.rail i {
+  flex: 1 1 auto;
+  height: 0;
+  min-width: 0.5rem;
+  border-top: var(--rail-height) solid currentColor;
+}
+.rail i.double {
+  height: 3px;
+  border-bottom: var(--rail-height) solid currentColor;
+}
+.rail i.dashed { border-top-style: dashed; }
+.rail .air { flex: 0 0 0.875rem; height: 0; min-width: 0; border: 0; }
+.rail svg { flex: none; display: block; overflow: visible; }
+@keyframes lay-out { from { transform: scaleX(0.35); opacity: 0.45; } to { transform: scaleX(1); opacity: 1; } }
+@keyframes light-up { from { opacity: 0.4; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .rail i { transform-origin: left center; animation: lay-out 520ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .rail svg { animation: light-up 320ms ease-out both; }
+}
+.state {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  white-space: nowrap;
+}
+
+/* --- Tick per job: the working demo ---------------------------------------- */
+.demo {
+  margin-top: 2.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 25rem;
+  gap: 3rem;
+  align-items: start;
+}
+.jobs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.jobs legend { margin-bottom: 0.75rem; color: var(--text-muted); float: left; width: 100%; }
+.job-opt { position: relative; }
+.job-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.job-opt label {
+  display: grid;
+  gap: 0.2rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--rule-strong);
+  cursor: pointer;
+  transition: border-color 120ms ease-out, background-color 120ms ease-out;
+}
+.job-opt label b { font-stretch: 85%; font-weight: 700; font-size: 0.9375rem; text-transform: uppercase; letter-spacing: 0.01em; color: var(--text); }
+.job-opt label span { font-size: 0.8125rem; color: var(--text-muted); }
+.job-opt label:hover { border-color: var(--amber); }
+.job-opt input:checked + label { background: var(--glass-etched); border-color: var(--amber); border-bottom-width: 2px; padding-bottom: calc(0.6rem - 1px); }
+.job-opt input:checked + label b { color: var(--amber); }
+.job-opt input:focus-visible + label { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+.picker {
+  margin-top: 1.25rem;
+  background: var(--glass-etched);
+  border: 1px solid var(--rule);
+  padding: 1rem 1.125rem;
+}
+.picker-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+.picker-head p:first-child { font-stretch: 85%; font-weight: 700; text-transform: uppercase; letter-spacing: 0.01em; }
+.picker-head .legend { color: var(--text-muted); margin-top: 0.3rem; }
+.count { color: var(--text-faint); white-space: nowrap; }
+.count b { color: var(--amber); font-weight: 600; }
+.achs { list-style: none; padding: 0; }
+.ach label {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) 9rem;
+  gap: 0.9rem;
+  align-items: start;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--rule);
+  cursor: pointer;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.ach:first-child label { border-top: 0; }
+.ach input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0.15rem 0 0;
+  border: 1px solid var(--rule-strong);
+  background: var(--glass-sunken);
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+}
+.ach input::after {
+  content: "";
+  width: 0.55rem;
+  height: 0.3rem;
+  border-left: 2px solid var(--glass);
+  border-bottom: 2px solid var(--glass);
+  transform: translateY(-1px) rotate(-45deg);
+  opacity: 0;
+}
+.ach input:checked { background: var(--amber); border-color: var(--amber); }
+.ach input:checked::after { opacity: 1; }
+.ach .txt { color: var(--text); }
+.ach .state { justify-content: flex-start; margin-top: 0.35rem; color: var(--text-faint); }
+.ach .in, .ach:has(input:checked) .out { display: none; }
+.ach:has(input:checked) .in { display: flex; }
+.ach:has(input:not(:checked)) .txt { color: var(--text-muted); }
+.ach .out .rail { color: var(--text-faint); }
+.demo-note { margin-top: 1rem; }
+
+/* The CV page: white paper, kept white inside its amber rule. */
+.paper { position: sticky; top: 6.5rem; }
+.page {
+  background: #ffffff;
+  color: #222222;
+  outline: 1px solid var(--rule-strong);
+  outline-offset: 6px;
+  aspect-ratio: 1 / 1.414;
+  padding: 2rem 2rem 1.5rem;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-stretch: 100%;
+  overflow: hidden;
+  --acc: #1f2933;
+}
+.demo:has(#job-cobalt:checked) .page { --acc: #1a7f37; }
+.page .nm { font-size: 1.625rem; font-weight: 700; letter-spacing: 0.005em; line-height: 1.15; color: #222222; }
+.page .pr { margin-top: 0.2rem; font-size: 0.875rem; color: var(--acc); font-weight: 600; }
+.page .ct { margin-top: 0.3rem; font-size: 0.75rem; color: #555555; }
+.page .hd {
+  margin-top: 1.1rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1.5px solid var(--acc);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--acc);
+}
+.page .sm { margin-top: 0.5rem; font-size: 0.8125rem; line-height: 1.45; color: #222222; }
+.page .jb { margin-top: 0.6rem; font-size: 0.875rem; line-height: 1.4; font-weight: 700; color: #222222; }
+.page .jb span { font-weight: 400; color: #555555; }
+.page ul { margin-top: 0.35rem; padding-left: 1rem; font-size: 0.8125rem; line-height: 1.45; color: #222222; }
+.page li { margin-bottom: 0.3rem; display: none; }
+.page .lumen, .page .cobalt { display: none; }
+.demo:has(#job-lumen:checked) .page .lumen, .demo:has(#job-cobalt:checked) .page .cobalt { display: block; }
+.demo:has(#a1:checked) .page [data-a="a1"],
+.demo:has(#a2:checked) .page [data-a="a2"],
+.demo:has(#a3:checked) .page [data-a="a3"],
+.demo:has(#a4:checked) .page [data-a="a4"] { display: list-item; }
+.paper figcaption { margin-top: 1.1rem; display: flex; justify-content: space-between; gap: 1rem; }
+
+/* --- Templates ------------------------------------------------------------- */
+.strip { margin-top: 2.5rem; }
+.strip img { display: block; width: 100%; height: auto; border: 1px solid var(--rule-strong); }
+.scheme {
+  margin-top: 2rem;
+  border: 1px solid var(--rule);
+  background: var(--glass);
+  list-style: none;
+  padding: 0;
+}
+.scheme li {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) 12rem;
+  gap: 1.25rem;
+  align-items: center;
+  padding: 0.9rem 1.125rem;
+  border-top: 1px solid var(--rule);
+}
+.scheme li:first-child { border-top: 0; }
+.scheme .nm { font-stretch: 85%; font-weight: 700; font-size: 1.125rem; text-transform: uppercase; letter-spacing: 0.01em; }
+.scheme .ds { color: var(--text-faint); font-size: 0.9375rem; line-height: 1.5; }
+.mk {
+  justify-self: start;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--rule-strong);
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+.mk.on { background: var(--amber); border-color: var(--amber); color: var(--glass); }
+
+/* --- LinkedIn sync: the four cases ---------------------------------------- */
+.cases li { grid-template-columns: 13rem minmax(0, 1fr) minmax(0, 1fr); }
+.cases .head { color: var(--text-muted); padding-block: 0.7rem; }
+.cases .head span { font-stretch: 75%; font-weight: 600; font-size: 0.6875rem; letter-spacing: 0.14em; text-transform: uppercase; }
+.cases .state { color: var(--text); }
+.cases .state .legend { color: var(--amber); }
+.cases .cell { color: var(--text-faint); font-size: 0.9375rem; line-height: 1.45; }
+.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+.panel {
+  background: var(--glass-etched);
+  border: 1px solid var(--rule);
+  padding: 1.125rem 1.25rem;
+}
+.panel h3 { font-stretch: 85%; font-weight: 700; font-size: 1.125rem; text-transform: uppercase; letter-spacing: 0.01em; }
+.panel p { margin-top: 0.5rem; color: var(--text-faint); font-size: 0.9375rem; line-height: 1.55; }
+.panel .legend { color: var(--amber); }
+
+/* --- Private by design ----------------------------------------------------- */
+.facts { margin-top: 2rem; border-top: 1px solid var(--rule); }
+.facts div {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.facts dt { color: var(--amber); padding-top: 0.2rem; }
+.facts dd { color: var(--text-faint); max-width: 68ch; }
+.facts dd code { color: var(--text); }
+.notice {
+  margin-top: 1.5rem;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--rule);
+  border-left: 2px solid var(--amber);
+  max-width: 52rem;
+}
+.notice svg { margin-top: 0.2rem; color: var(--amber); }
+.notice p { color: var(--text); font-size: 0.9375rem; line-height: 1.55; }
+
+/* --- Install --------------------------------------------------------------- */
+.install { margin-top: 2.5rem; display: grid; gap: 1.25rem; }
+.stage {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+.stage .figure { font-size: 2rem; }
+.stage h3 { font-stretch: 85%; font-weight: 700; font-size: 1.25rem; text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.2; }
+.stage p { margin-top: 0.45rem; color: var(--text-faint); max-width: 68ch; }
+.stage p strong { color: var(--text); font-weight: 600; }
+.stage-plate { margin-top: 1.125rem; }
+.os { margin-top: 1rem; border: 1px solid var(--rule); background: var(--glass); }
+.os div {
+  display: grid;
+  grid-template-columns: 6rem 10rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: baseline;
+  padding: 0.9rem 1.125rem;
+  border-top: 1px solid var(--rule);
+}
+.os div:first-child { border-top: 0; }
+.os dt { color: var(--text-muted); }
+.os code { color: var(--amber); font-size: 1rem; }
+.os dd { color: var(--text-faint); font-size: 0.9375rem; line-height: 1.5; }
+.os dd + dd { grid-column: 3; }
+.dev {
+  margin-top: 4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 3rem;
+  align-items: start;
+}
+.dev h3 { font-stretch: 62%; font-weight: 800; font-size: 2rem; line-height: 1; text-transform: uppercase; color: var(--amber); }
+.dev .prose p { font-size: 0.9375rem; }
+.code {
+  position: relative;
+  background: var(--glass-sunken);
+  border: 1px solid var(--rule);
+}
+.code pre {
+  margin: 0;
+  padding: 1.125rem 1.25rem;
+  overflow-x: auto;
+  font-family: inherit;
+  font-stretch: 85%;
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  color: var(--text);
+}
+.code pre span { color: var(--text-muted); user-select: none; }
+.code .secondary { position: absolute; top: 0.6rem; right: 0.6rem; min-height: 2.25rem; padding: 0 0.75rem; }
+.untested { margin-top: 2.5rem; max-width: 52rem; }
+.untested .panel p { color: var(--text-faint); }
+
+/* --- Footer ---------------------------------------------------------------- */
+footer { margin-top: 7rem; border-top: 1px solid var(--rule); }
+footer .wrap {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 2rem;
+  align-items: start;
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+}
+footer p { color: var(--text-muted); font-size: 0.8125rem; line-height: 1.6; max-width: 52ch; }
+footer ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+footer ul a { display: inline-flex; min-height: 44px; align-items: center; color: var(--text-muted); text-decoration: none; }
+footer ul a:hover { color: var(--amber); }
+
+/* --- Narrow screens -------------------------------------------------------- */
+@media (max-width: 62em) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; padding-top: 2.5rem; }
+  .hero-act { max-width: 24rem; }
+  .step p { font-size: 0.875rem; }
+  .split, .split.flip, .demo, .dev { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .split.flip .shot { order: 0; }
+  .paper { position: static; max-width: 25rem; }
+  .scheme li { grid-template-columns: 8rem minmax(0, 1fr); }
+  .scheme li .mk { grid-column: 2; }
+  .cases li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cases li .state { grid-column: 1 / -1; }
+  .cases .head { display: none; }
+  .two { grid-template-columns: minmax(0, 1fr); }
+  footer .wrap { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+}
+/* On a phone the three steps stay one row you slide through, the next one peeking in:
+   stacked, they pushed the idea below the fold. */
+@media (max-width: 48em) {
+  .steps-scroll {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin-inline: calc(-1 * var(--channel));
+    padding: 0 var(--channel) 0.75rem;
+    scroll-padding-inline: var(--channel);
+  }
+  .steps {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(84%, 22rem);
+    gap: 0.75rem;
+  }
+  .step { scroll-snap-align: start; }
+  .crop { height: 10.5rem; }
+  .crop-sync img { object-position: -118px -585px; }
+  /* The large screenshots shrink to unreadable text on a phone: show the part that
+     proves the point, at its own pixels. */
+  .shot-crop img { height: 16rem; object-fit: none; }
+  .shot-home img { object-position: -449px -350px; }
+  .shot-posting img { object-position: -449px -166px; }
+  .strip {
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--channel));
+    padding: 0 var(--channel) 0.75rem;
+  }
+  .strip img { width: auto; max-width: none; height: 22rem; }
+}
+@media (max-width: 40em) {
+  .sec { padding-top: 4.5rem; }
+  .hero { padding-top: 2rem; padding-bottom: 1.75rem; }
+  .lede { font-size: 1.0625rem; }
+  .ach label { grid-template-columns: 1.25rem minmax(0, 1fr); }
+  .ach .state { grid-column: 2; margin-top: 0; }
+  .scheme li { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+  .scheme li .mk { grid-column: auto; }
+  .cases li { grid-template-columns: minmax(0, 1fr); }
+  .cases .cell::before { display: block; font-stretch: 75%; font-weight: 600; font-size: 0.6875rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.2rem; }
+  .cases .cell.a::before { content: "Your text"; }
+  .cases .cell.b::before { content: "What arrives"; }
+  .facts div { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
+  .facts.saved div { grid-template-columns: minmax(0, 1fr); }
+  .stage { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+  .os div { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
+  .os dd + dd { grid-column: auto; }
+  .picker-head { flex-direction: column; gap: 0.5rem; }
+  .code { display: flex; flex-direction: column; }
+  .code .secondary { position: static; order: -1; align-self: flex-end; margin: 0.6rem 0.6rem 0; }
+}
+</style>
+</head>
+<body>
+<a class="skip legend" href="#main">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="ring" viewBox="0 0 14 14"><circle cx="7" cy="7" r="4.25" fill="none" stroke="currentColor" stroke-width="1.25"/></symbol>
+    <symbol id="ring-x" viewBox="0 0 14 14"><circle cx="7" cy="7" r="4.25" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M4 4l6 6M10 4l-6 6" stroke="currentColor" stroke-width="1.25"/></symbol>
+    <symbol id="cross" viewBox="0 0 14 14"><path d="M3 11l4-8M7 11l4-8" stroke="currentColor" stroke-width="1.25" fill="none"/></symbol>
+    <symbol id="i-out" viewBox="0 0 16 16"><path d="M6 3.5h6.5V10M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></symbol>
+    <symbol id="i-down" viewBox="0 0 16 16"><path d="M8 2v8.5M4.5 7l3.5 3.5L11.5 7M2.5 13.5h11" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"/></symbol>
+    <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4.5M8 4.5v1" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 16 16"><path d="M5.5 5.5h7v7h-7zM3.5 10.5v-7h7" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  </defs>
+</svg>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="mark" href="#top" aria-label="CV Generator, back to top"><b>CV</b><span class="legend">Generator</span></a>
+    <nav class="nav" aria-label="Page">
+      <ul>
+        <li class="wide"><a class="legend" href="#how">How it works</a></li>
+        <li class="wide"><a class="legend" href="#templates">Templates</a></li>
+        <li class="wide"><a class="legend" href="#private">Private</a></li>
+        <li><a class="legend" href="#install">Install</a></li>
+        <li><a class="legend out" href="https://github.com/slackwero/cv-resume-generator">GitHub<svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero wrap" id="top" aria-labelledby="title">
+    <div>
+      <h1 id="title"><span>A CV for every job,</span> <span>from one profile.</span></h1>
+      <p class="lede">A free app that runs on your own computer and generates PDF résumés tailored to each job application, with your setup always saved and an immutable history of what you actually sent.</p>
+    </div>
+    <div class="hero-act">
+      <a class="plate legend" href="https://github.com/slackwero/cv-resume-generator/releases/latest"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>Download</a>
+      <dl class="readout">
+        <div><dt class="legend">Price</dt><dd>Free</dd></div>
+        <div><dt class="legend">Account</dt><dd>None</dd></div>
+        <div><dt class="legend">Your setup</dt><dd>Always saved</dd></div>
+      </dl>
+      <p class="note">The latest release, <strong>Source code (zip)</strong>. Unzip it and double-click start on macOS, Windows or Linux. Open source, MIT.</p>
+    </div>
+  </section>
+
+  <section class="wrap" id="how" aria-labelledby="how-title">
+    <h2 id="how-title" class="visually-hidden">How it works</h2>
+    <div class="steps-scroll" tabindex="0" role="region" aria-labelledby="how-title">
+    <ol class="steps">
+      <li class="step">
+        <span class="figure" aria-hidden="true">01</span>
+        <h3>Sync</h3>
+        <p>Upload your LinkedIn data: the ZIP export is the best source, the profile PDF works right away. Review the proposed changes and apply them.</p>
+        <div class="crop crop-sync"><img src="screenshots/home.png" width="1440" height="900" alt="The home page after a sync: the master profile, tied to the LinkedIn ZIP export." decoding="async"></div>
+      </li>
+      <li class="step">
+        <span class="figure" aria-hidden="true">02</span>
+        <h3>My profile</h3>
+        <p>Complete what LinkedIn does not provide, and edit, duplicate, add, delete or reorder the achievements of each job. Each one is written once.</p>
+        <div class="crop crop-profile"><img src="screenshots/profile.png" width="1440" height="900" alt="My profile: achievements marked as from LinkedIn and as edited." decoding="async"></div>
+      </li>
+      <li class="step">
+        <span class="figure" aria-hidden="true">03</span>
+        <h3>New CV</h3>
+        <p>A six-step wizard: tick the achievements this job needs, preview the paginated PDF, then generate it. Your profile is not touched.</p>
+        <div class="crop crop-wizard"><img src="screenshots/wizard-experience.png" width="1440" height="900" alt="The wizard's experience step: achievements ticked for this application." decoding="async"></div>
+      </li>
+    </ol>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="free" aria-labelledby="free-title">
+    <div class="split">
+      <div class="prose">
+        <h2 id="free-title">Why pay to make your résumé?</h2>
+        <p>CV Generator is <strong>free and open source</strong>, under the MIT license. No subscription, no account and nothing behind a paywall: you download it, run it on your own computer, and every PDF it makes is yours.</p>
+        <p><strong>Your setup stays saved.</strong> Everything lives in files on your computer, so it is all there the next time you open the app, as you left it.</p>
+      </div>
+      <dl class="facts saved">
+        <div><dt class="legend">Your profile</dt><dd>Every job, achievement, skill and profession, in English and Spanish. What you write once is offered to every later CV.</dd></div>
+        <div><dt class="legend">Each CV's setup</dt><dd>The job, the achievements you ticked, the template and its color, font, size and line height. Clone a CV and its template and style come with it.</dd></div>
+        <div><dt class="legend">Your language</dt><dd>The app remembers the last one you chose.</dd></div>
+        <div><dt class="legend">Where it lives</dt><dd>In <code>data/</code> on your computer, as plain JSON files: no database and no cloud.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="try" aria-labelledby="try-title">
+    <div class="sec-head">
+      <h2 id="try-title">Tick what each job needs.</h2>
+      <p>Maya Torres wrote each of these achievements once. Pick the job she is applying for, tick or untick, and the CV page takes exactly what is ticked. <strong>Her master profile stays as it is:</strong> what she leaves out is still there for the next CV.</p>
+    </div>
+    <div class="demo">
+      <div>
+        <fieldset class="jobs">
+          <legend class="legend">Applying for</legend>
+          <div class="job-opt"><input type="radio" name="job" id="job-lumen" value="lumen" checked><label for="job-lumen"><b>Senior Backend Engineer</b><span>Lumen Analytics</span></label></div>
+          <div class="job-opt"><input type="radio" name="job" id="job-cobalt" value="cobalt"><label for="job-cobalt"><b>Platform Engineer</b><span>Cobalt Systems</span></label></div>
+        </fieldset>
+        <div class="picker">
+          <div class="picker-head">
+            <div><p>Senior Backend Engineer</p><p class="legend">Northwind Labs · 2022-03 — Present</p></div>
+            <p class="count" id="count" aria-live="polite"><b>3</b> of 4 in this CV</p>
+          </div>
+          <ul class="achs" aria-label="Achievements for this CV">
+            <li class="ach"><label><input type="checkbox" id="a1" checked><span class="txt">Led the migration of the billing service from a monolith to 6 Go services, cutting p99 latency from 1.2 s to 180 ms.</span><span class="state in"><span class="rail" aria-hidden="true"><i class="double"></i><svg width="14" height="14"><use href="#ring"/></svg></span><span class="legend">In this CV</span></span><span class="state out"><span class="rail" aria-hidden="true"><i></i><i class="air"></i><i></i><svg width="14" height="14"><use href="#ring"/></svg></span><span class="legend">Left out</span></span></label></li>
+            <li class="ach"><label><input type="checkbox" id="a2" checked><span class="txt">Designed the event pipeline on Kafka and BigQuery that now processes 40M events a day.</span><span class="state in"><span class="rail" aria-hidden="true"><i class="double"></i><svg width="14" height="14"><use href="#ring"/></svg></span><span class="legend">In this CV</span></span><span class="state out"><span class="rail" aria-hidden="true"><i></i><i class="air"></i><i></i><svg width="14" height="14"><use href="#ring"/></svg></span><span class="legend">Left out</span></span></label></li>
+            <li class="ach"><label><input type="checkbox" id="a3"><span class="txt">Introduced contract tests between services, which dropped integration incidents by 70%.</span><span class="state in"><span class="rail" aria-hidden="true"><i class="double"></i><svg width="14" height="14"><use href="#ring"/></svg></span><span class="legend">In this CV</span></span><span class="state out"><span class="rail" aria-hidden="true"><i></i><i class="air"></i><i></i><svg width="14" height="14"><use href="#ring"/></svg></span><span class="legend">Left out</span></span></label></li>
+            <li class="ach"><label><input type="checkbox" id="a4" checked><span class="txt">Mentored 4 engineers; two of them were promoted to senior within 18 months.</span><span class="state in"><span class="rail" aria-hidden="true"><i class="double"></i><svg width="14" height="14"><use href="#ring"/></svg></span><span class="legend">In this CV</span></span><span class="state out"><span class="rail" aria-hidden="true"><i></i><i class="air"></i><i></i><svg width="14" height="14"><use href="#ring"/></svg></span><span class="legend">Left out</span></span></label></li>
+          </ul>
+        </div>
+        <p class="note demo-note">In the app this is step 4 of the wizard, with every job of the profile and the achievements you added yourself.</p>
+      </div>
+      <figure class="paper" aria-label="The CV page this selection makes">
+        <div class="page">
+          <p class="nm">Maya Torres</p>
+          <p class="pr lumen">Senior Backend Engineer</p>
+          <p class="pr cobalt">Platform Engineer</p>
+          <p class="ct">+1 555 0142 · maya.torres@example.com · Austin, TX</p>
+          <p class="hd">Profile</p>
+          <p class="sm">Backend engineer who moves monoliths to services and keeps the pipelines that feed them running.</p>
+          <p class="hd">Work experience</p>
+          <p class="jb">Senior Backend Engineer <span>· Northwind Labs · Mar 2022 — Present</span></p>
+          <ul>
+            <li data-a="a1">Led the migration of the billing service from a monolith to 6 Go services, cutting p99 latency from 1.2 s to 180 ms.</li>
+            <li data-a="a2">Designed the event pipeline on Kafka and BigQuery that now processes 40M events a day.</li>
+            <li data-a="a3">Introduced contract tests between services, which dropped integration incidents by 70%.</li>
+            <li data-a="a4">Mentored 4 engineers; two of them were promoted to senior within 18 months.</li>
+          </ul>
+        </div>
+        <figcaption><span class="legend ex"><span class="lumen-cap">Modern · EN</span></span><span class="note">Example data. Maya Torres is not a real person.</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="history" aria-labelledby="history-title">
+    <div class="split">
+      <div class="prose">
+        <h2 id="history-title">Every CV stays as you sent it.</h2>
+        <p>Home lists every CV you generated, <strong>frozen exactly as you sent it</strong>, with its template, language and date. Open it, regenerate it, clone it for a similar job, rename it or archive it.</p>
+        <p>Each CV keeps a frozen copy of its own content, not a recipe that runs again, so months later you can still see what the CV you sent to a company said.</p>
+        <p>The PDFs come out as <code>initials-role-monthyear.pdf</code>, for example <code>jd-devsecops-march2026.pdf</code>, with the month in the CV's language.</p>
+      </div>
+      <figure class="shot shot-crop shot-home">
+        <img src="screenshots/home.png" width="1440" height="900" loading="lazy" decoding="async" alt="The home page: every CV generated, numbered, with its template, language, date and file name.">
+        <figcaption>Home, with example data: every CV on its own numbered rail.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="posting" aria-labelledby="posting-title">
+    <div class="split flip">
+      <div class="prose">
+        <h2 id="posting-title">Check it against the posting.</h2>
+        <p>Paste the job ad in the application step. At the end of the wizard you see which terms the posting asks for and which do not appear in your CV yet.</p>
+        <p><strong>No language model and no external service.</strong> Terms are found by their shape: proper names in the middle of a sentence (<code>Datadog</code>, <code>Kubernetes</code>), acronyms (<code>AWS</code>), inner capitals (<code>SonarQube</code>), technical symbols (<code>CI/CD</code>) and the words the ad repeats.</p>
+        <p>It is a help, not a verdict: it counts words, it does not understand the text.</p>
+      </div>
+      <figure class="shot shot-crop shot-posting">
+        <img src="screenshots/wizard-posting.png" width="1440" height="900" loading="lazy" decoding="async" alt="The posting check: the share of the ad's terms already in the CV, and the missing ones.">
+        <figcaption>The posting check: the share of the ad's terms already in the CV, and the missing ones.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="templates" aria-labelledby="templates-title">
+    <div class="sec-head">
+      <h2 id="templates-title">Five templates. The&nbsp;ATS badge is measured.</h2>
+      <p>Each thumbnail in the wizard is your own CV, really rendered. Each CV can change its template's color, font, font size and line height, and you see the paginated PDF before you generate it.</p>
+    </div>
+    <figure class="strip" tabindex="0" role="region" aria-label="The five templates, side by side">
+      <img src="screenshots/templates.png" width="2808" height="880" loading="lazy" decoding="async" alt="The five templates side by side: direct, executive, modern, sidebar and technical.">
+    </figure>
+    <ul class="scheme" aria-label="The templates">
+      <li><span class="nm">Direct</span><span class="ds">The name in a color band and each section under its title, in a single column.</span><span class="mk on legend">ATS</span></li>
+      <li><span class="nm">Executive</span><span class="ds">Serif, a centered header and lots of whitespace.</span><span class="mk on legend">ATS</span></li>
+      <li><span class="nm">Modern</span><span class="ds">Sans, for a quick read. It can draw your photo.</span><span class="mk legend">ATS without photo</span></li>
+      <li><span class="nm">Technical</span><span class="ds">Monospace details and a green accent.</span><span class="mk on legend">ATS</span></li>
+      <li><span class="nm">Sidebar</span><span class="ds">Two columns: a color bar with the photo, contact, skills and languages.</span><span class="mk legend">No badge</span></li>
+    </ul>
+    <p class="note" style="margin-top:1rem;max-width:72ch">The badge goes only where the tests read the PDF with three extractors (pypdf, pypdf by position and pdfminer) and find the name first, each section title before its content and the achievements whole and in order. A photo adds no text, so Modern earns it only on a CV without one.</p>
+  </section>
+
+  <section class="wrap sec" id="linkedin" aria-labelledby="linkedin-title">
+    <div class="sec-head">
+      <h2 id="linkedin-title">LinkedIn comes in. Nothing gets overwritten.</h2>
+      <p>LinkedIn's official API does not expose work experience, so the data comes from what LinkedIn does give you: the <strong>ZIP export</strong> (recommended, one structured file per section) or the <strong>profile PDF</strong> (immediate, best-effort). Syncing proposes changes and you decide.</p>
+    </div>
+    <ul class="scheme cases" aria-label="What a sync does with each achievement">
+      <li class="head" aria-hidden="true"><span>Result</span><span>Your text</span><span>What arrives</span></li>
+      <li><span class="state"><span class="rail" aria-hidden="true"><i></i><svg width="14" height="14"><use href="#ring"/></svg></span><span class="legend">Unchanged</span></span><span class="cell a">As it came from LinkedIn</span><span class="cell b">The same text</span></li>
+      <li><span class="state"><span class="rail" aria-hidden="true"><i class="dashed"></i><svg width="14" height="14"><use href="#ring"/></svg></span><span class="legend">Changed on LinkedIn</span></span><span class="cell a">As it came from LinkedIn</span><span class="cell b">A new text, proposed already checked</span></li>
+      <li><span class="state"><span class="rail" aria-hidden="true"><i></i><svg width="14" height="14"><use href="#cross"/></svg><i></i><svg width="14" height="14"><use href="#ring"/></svg></span><span class="legend">You edited it</span></span><span class="cell a">Edited by you</span><span class="cell b">The same text; your edit is respected</span></li>
+      <li><span class="state"><span class="rail" aria-hidden="true"><i class="dashed"></i><svg width="14" height="14"><use href="#ring-x"/></svg></span><span class="legend">Conflict</span></span><span class="cell a">Edited by you</span><span class="cell b">Changed too; it arrives unchecked and you decide</span></li>
+    </ul>
+    <div class="two">
+      <div class="panel">
+        <h3>English and Spanish</h3>
+        <p>Each CV is generated in English or Spanish: the section titles, the month names and the contact labels follow it. Your profile keeps each text in the language it came in and in the other one, which you write. The app does not translate anything by itself.</p>
+      </div>
+      <div class="panel">
+        <h3>Two marks, never a block</h3>
+        <p><span class="legend">Pending translation</span> means there is no version in this language yet. <span class="legend">Pending review</span> means the other language changed after this one was written. Before generating, the wizard lists what is still pending and lets you go on.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="private" aria-labelledby="private-title">
+    <div class="sec-head">
+      <h2 id="private-title">Private by design.</h2>
+      <p>Everything stays on your computer. No account, no database, no external service in the way your CV is made.</p>
+    </div>
+    <dl class="facts">
+      <div><dt class="legend">Only this computer</dt><dd>It only answers <code>127.0.0.1</code>. Started with the launcher, nothing in it, interface included, is reachable from other computers.</dd></div>
+      <div><dt class="legend">A key, not a login</dt><dd>Every request carries the app's key, kept in <code>data/access.key</code> and readable only by you. The link the app prints when it starts trades it for a cookie, as Jupyter does.</dd></div>
+      <div><dt class="legend">No other website</dt><dd>It refuses requests from other websites open in your browser, and no other page can frame it.</dd></div>
+      <div><dt class="legend">Your files</dt><dd>Your profile and CVs are saved in <code>data/</code> and the PDFs in <code>output/</code>, readable only by the account that runs the app. The LinkedIn export you upload is read from a private folder and deleted once analyzed.</dd></div>
+      <div><dt class="legend">Your photo</dt><dd>Optional. On upload it is straightened, cropped to 3:4 and stripped of its EXIF metadata, which can carry the GPS location.</dd></div>
+    </dl>
+    <div class="notice" role="note">
+      <svg width="16" height="16" aria-hidden="true"><use href="#i-info"/></svg>
+      <p>It is made for one person on their own computer. It has no login, so do not deploy it to a public server: whoever has its key can see and change your profile and your CVs.</p>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="install" aria-labelledby="install-title">
+    <div class="sec-head">
+      <h2 id="install-title">Install it in a few minutes.</h2>
+      <p>Free to download, nothing to pay later. No terminal needed on macOS or Windows, and the launcher asks before installing anything.</p>
+    </div>
+    <div class="install">
+      <div class="stage">
+        <span class="figure" aria-hidden="true">1</span>
+        <div>
+          <h3>Download and unzip</h3>
+          <p>On the <a href="https://github.com/slackwero/cv-resume-generator/releases/latest">Releases page</a>, under <strong>Assets</strong>, click <strong>Source code (zip)</strong>, then unzip it.</p>
+          <a class="plate legend stage-plate" href="https://github.com/slackwero/cv-resume-generator/releases/latest"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>Download</a>
+        </div>
+      </div>
+      <div class="stage">
+        <span class="figure" aria-hidden="true">2</span>
+        <div>
+          <h3>Start it</h3>
+          <dl class="os">
+            <div><dt class="legend">macOS</dt><dd><code>start.command</code></dd><dd>Double-click it. The first time, macOS blocks it because it was downloaded: on macOS 15 or later go to <strong>System Settings → Privacy &amp; Security</strong> and click <strong>Open Anyway</strong>; on macOS 14 or earlier, right-click it, choose <strong>Open</strong>, then <strong>Open</strong> again. Only once.</dd></div>
+            <div><dt class="legend">Windows</dt><dd><code>start.bat</code></dd><dd>Double-click it. It installs what is missing.</dd></div>
+            <div><dt class="legend">Linux</dt><dd><code>start.sh</code></dd><dd>Open a terminal in the folder and run <code>./start.sh</code>. If it says "Permission denied", run <code>bash start.sh</code>.</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="stage">
+        <span class="figure" aria-hidden="true">3</span>
+        <div>
+          <h3>Say yes to what it offers</h3>
+          <p>First uv, which downloads Python and the app's packages. Then Pango, which draws the PDFs: through Homebrew on macOS (it asks for your password), with curl and unzip on Linux, through MSYS2 on Windows. The first start takes a few minutes, 10 to 20 more on a Mac without Homebrew; the next ones take seconds, with no questions.</p>
+        </div>
+      </div>
+      <div class="stage">
+        <span class="figure" aria-hidden="true">4</span>
+        <div>
+          <h3>Use it in your browser</h3>
+          <p>The browser opens on the app. If it does not, open the link the window shows: it carries the app's key. To stop it, close the window or press Ctrl+C. If something fails, <code>start.log</code> in the same folder says what happened.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="dev">
+      <div class="prose">
+        <h3>For developers</h3>
+        <p>You need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and the native libraries WeasyPrint uses to draw the PDFs: <code>brew install pango</code> on macOS, <code>libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0</code> on Debian or Ubuntu. Then open the link it prints, with the app's key.</p>
+        <p>The <a href="https://github.com/slackwero/cv-resume-generator#readme">README</a> has the rest: Windows by hand, the templates' contract, the data layout and the security checks every push goes through.</p>
+      </div>
+      <div class="code">
+        <pre id="dev-cmds"><span>$ </span>git clone https://github.com/slackwero/cv-resume-generator.git
+<span>$ </span>cd cv-resume-generator
+<span>$ </span>uv sync
+<span>$ </span>uv run reflex run</pre>
+        <button type="button" class="secondary legend" id="copy" hidden><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
+      </div>
+    </div>
+
+    <div class="untested">
+      <div class="panel">
+        <h3>Not yet tried on every real computer</h3>
+        <p>CI starts the app from the release ZIP on Ubuntu, macOS and Windows, and from scratch in Ubuntu and Fedora containers. What it cannot cover is a person's machine: the first double-click and Gatekeeper on a Mac, SmartScreen and a real install on Windows, Linux desktops. If you can try one, the checklist is in <a href="https://github.com/slackwero/cv-resume-generator/blob/main/docs/manual-testing.md">docs/manual-testing.md</a>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="mark" href="#top" aria-label="CV Generator, back to top"><b>CV</b><span class="legend">Generator</span></a>
+    <p>Free and open source under the MIT license: free to use, modify and share. Built with <a href="https://claude.com/product/claude-code">Claude Code</a>. The screenshots and Maya Torres are example data.</p>
+    <ul>
+      <li><a class="legend" href="https://github.com/slackwero/cv-resume-generator">GitHub</a></li>
+      <li><a class="legend" href="https://github.com/slackwero/cv-resume-generator/releases">Releases</a></li>
+      <li><a class="legend" href="https://github.com/slackwero/cv-resume-generator/issues">Issues</a></li>
+      <li><a class="legend" href="https://github.com/slackwero/cv-resume-generator/blob/main/LICENSE">License</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+(() => {
+  // The demo: a job ticks its own achievements; the count follows what is ticked.
+  const presets = { lumen: ["a1", "a2", "a4"], cobalt: ["a1", "a2", "a3"] };
+  const titles = { lumen: "Senior Backend Engineer", cobalt: "Platform Engineer" };
+  const captions = { lumen: "Modern · EN", cobalt: "Technical · EN" };
+  const boxes = [...document.querySelectorAll(".achs input")];
+  const count = document.getElementById("count");
+  const caption = document.querySelector(".lumen-cap");
+  const update = () => {
+    const ticked = boxes.filter((box) => box.checked).length;
+    count.innerHTML = "<b>" + ticked + "</b> of " + boxes.length + " in this CV";
+  };
+  document.querySelectorAll('input[name="job"]').forEach((radio) => {
+    radio.addEventListener("change", () => {
+      boxes.forEach((box) => { box.checked = presets[radio.value].includes(box.id); });
+      caption.textContent = captions[radio.value];
+      update();
+    });
+  });
+  boxes.forEach((box) => box.addEventListener("change", update));
+  update();
+
+  // Copy the developer commands, without the prompt.
+  const copy = document.getElementById("copy");
+  if (navigator.clipboard && copy) {
+    copy.hidden = false;
+    const label = copy.querySelector("span");
+    copy.addEventListener("click", async () => {
+      const text = document.getElementById("dev-cmds").innerText.replace(/^\$ /gm, "");
+      try {
+        await navigator.clipboard.writeText(text);
+        label.textContent = "Copied";
+      } catch {
+        label.textContent = "Select and copy";
+      }
+      setTimeout(() => { label.textContent = "Copy"; }, 2000);
+    });
+  }
+})();
+</script>
+</body>
+</html>
