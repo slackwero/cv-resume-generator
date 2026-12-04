@@ -338,6 +338,9 @@ def _row(cv: rx.Var) -> rx.Component:
         # The real anchor: the visible number is linkable, `#rail-01`. Without this the number
         # was an ornament shaped like a reference.
         id="rail-" + number,
+        # React matches each row, and the archive reason it holds (an uncontrolled field), to
+        # its CV and not to its position: the list is filtered by the search box.
+        key=cv["cv_id"],
         style={
             "padding": "1rem 1.125rem",
             "border_bottom": f"1px solid {RULE_LINE}",

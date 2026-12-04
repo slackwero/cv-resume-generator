@@ -471,6 +471,8 @@ def _text_row(row: rx.Var, *, long: bool) -> rx.Component:
             on_same=None if long else TranslationState.same,
             multiline=long,
         ),
+        # Each row stays with its text, not its position, as in the professions list.
+        key=row["key"],
         style={"display": "flex", "flex_direction": "column", "gap": "0.25rem"},
     )
 
