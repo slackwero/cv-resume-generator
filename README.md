@@ -16,6 +16,9 @@ when creating a CV, you tick which ones go in depending on the job you are apply
 for. The master profile is never modified, and every generated CV stays frozen exactly
 as it was sent.
 
+**Website:** [slackwero.github.io/cv-resume-generator](https://slackwero.github.io/cv-resume-generator/),
+with a tour of what it does and a demo you can try in the browser.
+
 ![The home page: every CV you generated, with its template, language and date](docs/screenshots/home.png)
 
 ## Requirements
