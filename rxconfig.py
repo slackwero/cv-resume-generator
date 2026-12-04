@@ -39,6 +39,13 @@ REACT_ROUTER_VERSION = "8.5.3"
 PackageJson._react_router_version = REACT_ROUTER_VERSION  # noqa: SLF001 - Reflex has no option for it
 PackageJson.DEV_DEPENDENCIES["@react-router/dev"] = REACT_ROUTER_VERSION
 
+# socket.io-client reaches ws through engine.io-client, which asks for ws ~8.21.0 (6.6.8,
+# the latest, too), and ws before 8.23.0 has GHSA-37g9-w4hg-h9qr. The browser build uses
+# the browser's own WebSocket, not ws, but the lock carried it. Reflex keeps an override in
+# reflex.lock/package.json after it leaves this file: once engine.io-client asks for 8.23,
+# delete it in both places (tests/test_rxconfig.py fails to say so).
+PackageJson.OVERRIDES["ws"] = "^8.23.1"
+
 
 class LoopbackConfig(rx.Config):
     """The config, with the app's own URLs on 127.0.0.1, never on `localhost`.

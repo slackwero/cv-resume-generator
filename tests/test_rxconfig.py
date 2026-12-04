@@ -92,3 +92,31 @@ def test_reflex_still_pins_an_older_react_router(monkeypatch: pytest.MonkeyPatch
     monkeypatch.delenv("REACT_ROUTER_VERSION", raising=False)
 
     assert _version(_determine_react_router_version()) < _version(rxconfig.REACT_ROUTER_VERSION)
+
+
+def _bun_lock() -> str:
+    return (Path(rxconfig.__file__).parent / "reflex.lock" / "bun.lock").read_text()
+
+
+def test_the_frontend_lock_has_a_ws_without_its_advisory() -> None:
+    """socket.io-client reaches ws through engine.io-client, which asks for ws ~8.21.0, and ws
+    before 8.23.0 has GHSA-37g9-w4hg-h9qr. The browser build uses the browser's own WebSocket,
+    not ws, but the lock is what the dependency audit reads."""
+    from reflex_base.constants.installer import PackageJson
+
+    persisted = json.loads((Path(rxconfig.__file__).parent / "reflex.lock" / "package.json").read_text())
+    resolved = re.findall(r'"ws@(\d[^"]*)"', _bun_lock())
+
+    assert PackageJson.OVERRIDES["ws"] == "^8.23.1"
+    assert persisted["overrides"]["ws"] == PackageJson.OVERRIDES["ws"]
+    assert resolved
+    assert all(_version(version) >= (8, 23, 0) for version in resolved)
+
+
+def test_engine_io_client_still_asks_for_an_older_ws() -> None:
+    """Once engine.io-client asks for ws 8.23.0 or later itself, the override goes: from
+    rxconfig and from reflex.lock/package.json, where Reflex leaves it behind."""
+    asked = re.findall(r'"engine\.io-client@[^"]+", "", \{ "dependencies": \{[^}]*"ws": "~([\d.]+)"', _bun_lock())
+
+    assert asked
+    assert all(_version(version) < (8, 23, 0) for version in asked)
