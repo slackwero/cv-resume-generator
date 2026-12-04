@@ -8,7 +8,7 @@ dependencies = [
     "pillow>=13.0.0",
     "pydantic>=2.14.4",
     "pypdf>=7.2.0",
-    "reflex>=0.10.1",
+    "reflex>=0.11.0",
     "weasyprint>=70.0",
 ]
 

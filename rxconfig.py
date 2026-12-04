@@ -54,7 +54,9 @@ class LoopbackConfig(rx.Config):
     on ::1 at the same port: the page would load from it, or send it the websocket with the
     profile in it. Reflex writes `localhost` into the default URLs and rewrites them
     whenever a port is set (`reflex run --backend-port`, the launcher's single port), so
-    the name is swapped there, after Reflex.
+    the name is swapped there, after Reflex. Since Reflex 0.11 the frontend's address is
+    no longer a default `deploy_url` but the `frontend_url` property, which falls back to
+    `localhost`: it gets the same swap.
     """
 
     def _replace_defaults(self, **kwargs: Any) -> None:  # noqa: ANN401 - Reflex's own signature
@@ -62,6 +64,10 @@ class LoopbackConfig(rx.Config):
         self.api_url = self.api_url.replace("://localhost:", "://127.0.0.1:")
         if self.deploy_url:
             self.deploy_url = self.deploy_url.replace("://localhost:", "://127.0.0.1:")
+
+    @property
+    def frontend_url(self) -> str:
+        return super().frontend_url.replace("://localhost:", "://127.0.0.1:")
 
 
 config = LoopbackConfig(

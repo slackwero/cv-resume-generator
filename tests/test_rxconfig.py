@@ -29,18 +29,29 @@ def test_the_page_talks_to_the_backend_on_127_0_0_1() -> None:
     config = rxconfig.config
 
     assert config.api_url.startswith("http://127.0.0.1:")
-    assert config.deploy_url is not None
-    assert config.deploy_url.startswith("http://127.0.0.1:")
+    assert config.frontend_url.startswith("http://127.0.0.1:")
 
 
 def test_a_port_set_on_the_command_line_keeps_127_0_0_1() -> None:
     """`reflex run --backend-port` and the launcher's single port rewrite the URLs."""
     config = copy.copy(rxconfig.config)
+    config.frontend_port = 3100
 
     config._replace_defaults(backend_port=8100, frontend_port=3100)  # noqa: SLF001
 
     assert config.api_url == "http://127.0.0.1:8100"
-    assert config.deploy_url == "http://127.0.0.1:3100"
+    assert config.frontend_url == "http://127.0.0.1:3100"
+
+
+def test_a_deploy_url_on_localhost_moves_to_127_0_0_1() -> None:
+    """Reflex leaves `deploy_url` unset since 0.11, but one given on `localhost` still moves."""
+    config = copy.copy(rxconfig.config)
+    config.deploy_url = "http://localhost:3200"
+
+    config._replace_defaults(backend_port=3200)  # noqa: SLF001
+
+    assert config.deploy_url == "http://127.0.0.1:3200"
+    assert config.frontend_url == "http://127.0.0.1:3200"
 
 
 def test_the_frontend_builds_its_routes_without_fs_routes() -> None:
