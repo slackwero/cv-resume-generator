@@ -1,6 +1,9 @@
 import copy
 import json
+import re
 from pathlib import Path
+
+import pytest
 
 import rxconfig
 
@@ -53,3 +56,39 @@ def test_the_frontend_builds_its_routes_without_fs_routes() -> None:
     assert any(isinstance(plugin, RouteTablePlugin) for plugin in rxconfig.config.plugins)
     assert "@react-router/fs-routes" not in PackageJson.DEV_DEPENDENCIES
     assert "@react-router/fs-routes" not in persisted["devDependencies"]
+
+
+def _version(text: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in text.split("."))
+
+
+def test_the_frontend_installs_a_react_router_without_its_advisories() -> None:
+    """Reflex pins react-router 8.4.0, which has GHSA-2rq8-3rm6-2w8f and GHSA-qhgm-jj2j-75wj,
+    both fixed in 8.5.1. The three packages move together, and what gets installed is what
+    the persisted package.json and bun.lock say."""
+    from reflex_base.constants.installer import PackageJson
+
+    lock_dir = Path(rxconfig.__file__).parent / "reflex.lock"
+    persisted = json.loads((lock_dir / "package.json").read_text())
+    bun_lock = (lock_dir / "bun.lock").read_text()
+    resolved = set(re.findall(r'"(react-router|@react-router/[a-z-]+)@(\d[^"]*)"', bun_lock))
+    wanted = rxconfig.REACT_ROUTER_VERSION
+
+    assert _version(wanted) >= (8, 5, 1)
+    assert PackageJson.DEPENDENCIES["react-router"] == wanted
+    assert PackageJson.DEPENDENCIES["@react-router/node"] == wanted
+    assert PackageJson.DEV_DEPENDENCIES["@react-router/dev"] == wanted
+    assert persisted["dependencies"]["react-router"] == wanted
+    assert persisted["dependencies"]["@react-router/node"] == wanted
+    assert persisted["devDependencies"]["@react-router/dev"] == wanted
+    assert resolved == {("react-router", wanted), ("@react-router/node", wanted), ("@react-router/dev", wanted)}
+
+
+def test_reflex_still_pins_an_older_react_router(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Once a Reflex upgrade pins a react-router at least as new, the override in rxconfig
+    would hold it back: delete it then."""
+    from reflex_base.constants.installer import _determine_react_router_version
+
+    monkeypatch.delenv("REACT_ROUTER_VERSION", raising=False)
+
+    assert _version(_determine_react_router_version()) < _version(rxconfig.REACT_ROUTER_VERSION)

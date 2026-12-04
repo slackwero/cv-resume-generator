@@ -30,6 +30,15 @@ PackageJson.Commands.DEV = "react-router dev --host 127.0.0.1"
 # below, writes the table instead (cv_generator/app/route_table.py).
 PackageJson.DEV_DEPENDENCIES.pop("@react-router/fs-routes", None)
 
+# Reflex pins react-router 8.4.0 (Reflex 0.11.0 too), which has two advisories fixed in
+# 8.5.1: GHSA-2rq8-3rm6-2w8f and GHSA-qhgm-jj2j-75wj. @react-router/node and
+# @react-router/dev go with the same version. Reflex's REACT_ROUTER_VERSION variable is read
+# before this file, so the version is set on its constants, as above. Delete this once
+# Reflex pins a version at least this new: tests/test_rxconfig.py fails to say so.
+REACT_ROUTER_VERSION = "8.5.3"
+PackageJson._react_router_version = REACT_ROUTER_VERSION  # noqa: SLF001 - Reflex has no option for it
+PackageJson.DEV_DEPENDENCIES["@react-router/dev"] = REACT_ROUTER_VERSION
+
 
 class LoopbackConfig(rx.Config):
     """The config, with the app's own URLs on 127.0.0.1, never on `localhost`.
